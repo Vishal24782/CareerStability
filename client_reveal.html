@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Career Stability Snapshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-mid: #4a4a4a;
+    --ink-light: #8a8a8a;
+    --surface: #f7f5f2;
+    --card: #ffffff;
+    --border: #e8e2db;
+    --accent: #1d3a2f;
+    --accent-mid: #3d7a5f;
+    --accent-light: #e8f0ec;
+    --gold: #c49a2a;
+    --gold-light: #fdf8ed;
+    --risk-high: #b94040;
+    --risk-high-bg: #fdf0f0;
+    --risk-mod: #a06020;
+    --risk-mod-bg: #fdf5ec;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ---- TOP BAR ---- */
+  .top-bar {
+    background: var(--accent);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .top-bar .wordmark {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,.85);
+    letter-spacing: .04em;
+  }
+
+  .top-bar .cta-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 16px;
+    background: var(--gold);
+    color: #1a1a1a;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity .15s;
+  }
+
+  .top-bar .cta-btn:hover { opacity: .85; }
+
+  /* ---- HERO ---- */
+  .hero {
+    background: var(--accent);
+    color: #fff;
+    padding: 3.5rem 2rem 0;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.6);
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    line-height: 1.15;
+    margin-bottom: .75rem;
+  }
+
+  .hero h1 em { font-style: italic; color: #a8d4bc; }
+
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,.7);
+    max-width: 500px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.6;
+  }
+
+  /* ---- MAIN SCORE CARD ---- */
+  .score-card {
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    margin: 0 1rem;
+    padding: 2.5rem 2rem;
+    position: relative;
+    box-shadow: 0 -8px 40px rgba(0,0,0,.08);
+  }
+
+  .score-inner {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    max-width: 680px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Big donut */
+  .main-donut {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    flex-shrink: 0;
+  }
+
+  .main-donut svg { position: absolute; top: 0; left: 0; }
+
+  .donut-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .donut-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .donut-label { font-size: 11px; color: var(--ink-light); margin-top: 2px; }
+
+  .score-details { flex: 1; min-width: 220px; }
+
+  .risk-badge-large {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .rb-high { background: var(--risk-high-bg); color: var(--risk-high); }
+  .rb-elevated { background: var(--risk-mod-bg); color: var(--risk-mod); }
+  .rb-moderate { background: #fff8e6; color: #8a6000; }
+  .rb-stable { background: var(--accent-light); color: var(--accent); }
+
+  .pattern-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: .5rem;
+  }
+
+  .pattern-sublabel {
+    font-size: 14px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+
+  /* ---- BODY CONTENT ---- */
+  .content {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 5rem;
+  }
+
+  .section-block {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--border);
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ---- DIMENSION CHART ---- */
+  .dim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .dim-card {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 1rem;
+  }
+
+  .dim-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .6rem;
+  }
+
+  .dim-name-small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mid);
+  }
+
+  .dim-pct {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .dim-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .dim-fill { height: 100%; border-radius: 3px; }
+
+  /* Smaller donut for dimensions */
+  .dim-donut-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .dim-donut-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .dim-donut-cell .mini-donut { position: relative; width: 72px; height: 72px; }
+  .dim-donut-cell .mini-donut svg { position: absolute; top:0; left:0; }
+  .dim-donut-cell .mini-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .dim-donut-name {
+    font-size: 11px;
+    color: var(--ink-mid);
+    text-align: center;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+
+  /* ---- INSIGHT CARDS ---- */
+  .insight-cards {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .insight-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    line-height: 1.55;
+  }
+
+  .insight-card.risk { background: var(--risk-high-bg); border-left: 3px solid var(--risk-high); }
+  .insight-card.strength { background: var(--accent-light); border-left: 3px solid var(--accent-mid); }
+
+  .insight-card .icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .insight-card .text { font-size: 14px; color: var(--ink); }
+
+  /* ---- OBSERVATION ---- */
+  .observation-text {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink);
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+  }
+
+  /* ---- ACTIONS ---- */
+  .action-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .action-item {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 1rem;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.55;
+    border: 1px solid var(--border);
+  }
+
+  /* ---- UPSELL ---- */
+  .upsell-block {
+    background: var(--accent);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 1.25rem;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upsell-block::before {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -40px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+  }
+
+  .upsell-eyebrow {
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.5);
+    margin-bottom: .75rem;
+  }
+
+  .upsell-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .upsell-block h3 em { font-style: italic; color: #a8d4bc; }
+
+  .upsell-block p {
+    font-size: 14px;
+    color: rgba(255,255,255,.75);
+    line-height: 1.65;
+    max-width: 520px;
+    margin-bottom: 1.5rem;
+  }
+
+  .upsell-points {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+
+  .upsell-point {
+    background: rgba(255,255,255,.08);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    font-size: 13px;
+    color: rgba(255,255,255,.85);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.4;
+  }
+
+  .upsell-point .mark { font-size: 14px; flex-shrink: 0; }
+
+  .upsell-cta-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .upsell-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 28px;
+    background: var(--gold);
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity .15s;
+  }
+
+  .upsell-btn:hover { opacity: .88; }
+
+  .upsell-social-proof {
+    font-size: 12px;
+    color: rgba(255,255,255,.5);
+    font-style: italic;
+  }
+
+  /* Authority strip */
+  .authority-strip {
+    background: var(--gold-light);
+    border: 1px solid #e8d8a0;
+    border-radius: 12px;
+    padding: 1.25rem 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .authority-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .authority-text .name { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .authority-text .role { font-size: 13px; color: var(--ink-mid); }
+  .authority-text .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--accent-light);
+    color: var(--accent);
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-top: 4px;
+  }
+
+  /* ---- LOADING STATE ---- */
+  .loading-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 1rem;
+    color: var(--ink-mid);
+  }
+
+  .loading-screen .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent-mid);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 640px) {
+    .score-inner { gap: 1.5rem; }
+    .dim-grid { grid-template-columns: 1fr; }
+    .dim-donut-grid { grid-template-columns: repeat(3, 1fr); }
+    .action-list { grid-template-columns: 1fr; }
+    .upsell-points { grid-template-columns: 1fr; }
+    .section-block { padding: 1.25rem; }
+    .upsell-block { padding: 1.75rem 1.25rem; }
+  }
+
+  /* ---- PRINT / PDF ---- */
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .top-bar { position: relative !important; background: var(--accent) !important; }
+    .top-bar .cta-btn { display: none; }
+    body { background: white; }
+    .hero { -webkit-print-color-adjust: exact; }
+    .upsell-block { background: var(--accent) !important; color: white !important; }
+    .section-block { break-inside: avoid; page-break-inside: avoid; }
+    .insight-card { break-inside: avoid; }
+    .action-list { grid-template-columns: 1fr 1fr; }
+    .upsell-points { grid-template-columns: 1fr 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="loading-screen">
+  <div class="spinner"></div>
+  <p>Loading your snapshot…</p>
+</div>
+
+<div id="main-content" style="display:none;">
+
+  <div class="top-bar">
+    <div class="wordmark">Career Stability Assessment</div>
+    <a class="cta-btn" href="#upsell-section">Book Your Debrief →</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Organizational Survivability Intelligence</div>
+    <h1>Your Career<br><em>Stability Snapshot</em></h1>
+    <p class="hero-sub" id="hero-sub">Here is an honest picture of where you stand — not where you hope you stand.</p>
+
+    <div class="score-card">
+      <div class="score-inner">
+        <div class="main-donut">
+          <svg viewBox="0 0 160 160" width="160" height="160">
+            <circle cx="80" cy="80" r="64" fill="none" stroke="#e8e2db" stroke-width="14"/>
+            <circle id="main-donut-fill" cx="80" cy="80" r="64" fill="none"
+              stroke="#3d7a5f" stroke-width="14" stroke-linecap="round"
+              stroke-dasharray="0 402" stroke-dashoffset="100.5"
+              transform="rotate(-90 80 80)"/>
+          </svg>
+          <div class="donut-center">
+            <div class="donut-score" id="hero-score">—</div>
+            <div class="donut-label">out of 125</div>
+          </div>
+        </div>
+        <div class="score-details">
+          <div class="risk-badge-large" id="hero-risk-badge">—</div>
+          <div class="pattern-label" id="hero-pattern">—</div>
+          <div class="pattern-sublabel" id="hero-pattern-desc">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DIMENSION DONUTS -->
+    <div class="section-block">
+      <div class="section-title">How You Score Across Each Dimension</div>
+      <div class="dim-donut-grid" id="dim-donut-grid"></div>
+    </div>
+
+    <!-- DIMENSION BARS -->
+    <div class="section-block">
+      <div class="section-title">Dimension Breakdown</div>
+      <div id="dim-bars-client"></div>
+    </div>
+
+    <!-- RISKS -->
+    <div class="section-block">
+      <div class="section-title">Your 3 Highest Risk Signals</div>
+      <div class="insight-cards" id="client-risks"></div>
+    </div>
+
+    <!-- STRENGTHS -->
+    <div class="section-block">
+      <div class="section-title">What Is Working In Your Favour</div>
+      <div class="insight-cards" id="client-strengths"></div>
+    </div>
+
+    <!-- OBSERVATION -->
+    <div class="section-block">
+      <div class="section-title">One Observation Worth Sitting With</div>
+      <div class="observation-text" id="client-observation">—</div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="section-block">
+      <div class="section-title">Your 30-Day Priority Actions</div>
+      <div class="action-list" id="client-actions"></div>
+    </div>
+
+    <!-- AUTHORITY -->
+    <div class="authority-strip">
+      <div class="authority-avatar">V</div>
+      <div class="authority-text">
+        <div class="name">Vishal — HR Strategist & Career Advisor</div>
+        <div class="role">17 years inside corporate HR — calibration meetings, restructuring decisions, performance management, layoff planning</div>
+        <span class="badge">This is insider knowledge, not a generic assessment tool</span>
+      </div>
+    </div>
+
+    <!-- UPSELL -->
+    <div class="upsell-block" id="upsell-section">
+      <div class="upsell-eyebrow">Next Step</div>
+      <h3>What Happens After<br><em>You See the Numbers</em></h3>
+      <p>Scores are a starting point — not a solution. What you actually need is someone who has sat in the room where these decisions get made, who can look at your specific situation and tell you exactly what to do, in what order, and why.</p>
+
+      <div class="upsell-points">
+        <div class="upsell-point">
+          <span class="mark">🎯</span>
+          <span>60-minute 1:1 debrief on your specific snapshot results — not generic advice</span>
+        </div>
+        <div class="upsell-point">
+          <span class="mark">🛡️</span>
+          <span>A personalised 30–60 day action roadmap based on your highest-risk dimensions</span>
+        </div>
+        <div class="upsell-point">
+          <span class="mark">🔍</span>
+          <span>Honest assessment of your current political capital — who protects you, who doesn't</span>
+        </div>
+        <div class="upsell-point">
+          <span class="mark">💬</span>
+          <span>Scripts and positioning language for your specific situation — appraisal, PIP, or manager conversation</span>
+        </div>
+      </div>
+
+      <div class="upsell-cta-row">
+        <a href="mailto:vishal@example.com?subject=Career Stability Debrief Request" class="upsell-btn">Book Your Debrief Session →</a>
+        <div class="upsell-social-proof">17 years of HR insider experience. Your results interpreted by a human who has been in the room.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { id:'q1',  section:'Org. Visibility', reverse:false },
+  { id:'q2',  section:'Org. Visibility', reverse:false },
+  { id:'q3',  section:'Org. Visibility', reverse:false },
+  { id:'q4',  section:'Market Survivability', reverse:false },
+  { id:'q5',  section:'Market Survivability', reverse:false },
+  { id:'q6',  section:'Market Survivability', reverse:false },
+  { id:'q7',  section:'AI Exposure', reverse:true },
+  { id:'q8',  section:'AI Exposure', reverse:false },
+  { id:'q9',  section:'AI Exposure', reverse:false },
+  { id:'q10', section:'Political Capital', reverse:false },
+  { id:'q11', section:'Political Capital', reverse:false },
+  { id:'q12', section:'Political Capital', reverse:false },
+  { id:'q13', section:'Perf. & Positioning', reverse:false },
+  { id:'q14', section:'Perf. & Positioning', reverse:false },
+  { id:'q15', section:'Perf. & Positioning', reverse:false },
+  { id:'q16', section:'Layoff Readiness', reverse:true },
+  { id:'q17', section:'Layoff Readiness', reverse:false },
+  { id:'q18', section:'Layoff Readiness', reverse:false },
+  { id:'q19', section:'Career Optionality', reverse:false },
+  { id:'q20', section:'Career Optionality', reverse:false },
+  { id:'q21', section:'Career Optionality', reverse:false },
+  { id:'q22', section:'Fin. Resilience', reverse:false },
+  { id:'q23', section:'Fin. Resilience', reverse:true },
+  { id:'q24', section:'Fin. Resilience', reverse:true },
+  { id:'q25', section:'Strategic Relevance', reverse:false }
+];
+
+function getRiskClass(label) {
+  if (!label) return 'moderate';
+  const l = label.toLowerCase();
+  if (l.includes('high')) return 'high';
+  if (l.includes('significant')) return 'elevated';
+  if (l.includes('moderate')) return 'moderate';
+  return 'stable';
+}
+
+function computeScore(answers) {
+  let total = 0;
+  const dimScores = {};
+  QUESTIONS.forEach(q => {
+    const raw = Number(answers[q.id]);
+    if (!raw) return;
+    const effective = q.reverse ? (6 - raw) : raw;
+    total += effective;
+    if (!dimScores[q.section]) dimScores[q.section] = { sum: 0, count: 0, max: 0 };
+    dimScores[q.section].sum += effective;
+    dimScores[q.section].count += 1;
+    dimScores[q.section].max += 5;
+  });
+  return { total, dimScores };
+}
+
+function getRiskCategory(total) {
+  if (total >= 95) return { label: 'Stable — Needs Positioning', cls: 'stable' };
+  if (total >= 72) return { label: 'Moderate Hidden Risk', cls: 'moderate' };
+  if (total >= 50) return { label: 'Significant Career Exposure', cls: 'elevated' };
+  return { label: 'High Instability Zone', cls: 'high' };
+}
+
+function detectPattern(answers) {
+  const a = answers;
+  if (a.q5 >= 4 && (a.q10 <= 2 || a.q11 <= 2 || a.q12 <= 2 || a.q14 <= 2))
+    return { name: 'Technically Strong, Politically Weak', desc: 'High capability, weak organizational survivability. Very common in India.' };
+  if (a.q2 <= 2 && a.q10 <= 2 && a.q11 <= 2)
+    return { name: 'Manager Dependency Trap', desc: 'Career survival tied to one manager. Organisationally fragile.' };
+  if (a.q7 >= 4 && a.q8 <= 2 && a.q9 <= 2)
+    return { name: 'AI-Commodifiable Contributor', desc: 'Task-based role with high automation vulnerability and low awareness.' };
+  if ((a.q4 >= 4 || a.q5 >= 4) && (a.q1 <= 2 || a.q14 <= 2))
+    return { name: 'Invisible High Performer', desc: 'Strong capability, low organisational visibility. Classic corporate blind spot.' };
+  if (a.q16 >= 4 && a.q17 <= 2 && a.q18 <= 2)
+    return { name: 'Unprepared Under Threat', desc: 'Sensing real danger signals but no documentation and no action yet.' };
+  if (a.q23 >= 4 && a.q24 >= 4)
+    return { name: 'Financially Trapped Professional', desc: 'Fear-driven career tolerance. Financial pressure reducing strategic agency.' };
+  return { name: 'Mixed Exposure Profile', desc: 'Multiple moderate risk signals across dimensions.' };
+}
+
+// Inline insight engines (same as admin.html)
+function generateRisks(a, pattern) {
+  const risks = [];
+  if ((a.q1||3)<=2) risks.push('Your visibility stops at your direct manager. Senior stakeholders don\'t know your name — and they\'re the ones making headcount decisions.');
+  if ((a.q2||3)<=2) risks.push('Single-manager dependency. If your manager loses influence or leaves, your protection disappears with them.');
+  if ((a.q16||3)>=4) risks.push('You are sensing warning signals already — behavioural changes, reduced invites, redistributed work. These signals rarely reverse themselves without action.');
+  if ((a.q7||3)>=4&&(a.q8||3)<=2) risks.push('A significant part of what you do is automatable with existing AI tools. Your role has real substitution risk in the next 12–24 months.');
+  if ((a.q10||3)<=2) risks.push('Very few people inside your organisation would actively advocate for you in a restructuring conversation.');
+  if ((a.q17||3)<=2) risks.push('No documented proof of your contributions. In a PIP or termination conversation, you have nothing concrete to defend yourself with.');
+  if ((a.q4||3)<=2) risks.push('If this role disappeared tomorrow, finding something in 60 days would be genuinely difficult. Your external positioning is very low.');
+  if ((a.q14||3)<=2) risks.push('You\'re doing the work but not narrating it. Hard work without a visible story loses to moderate work with a good story in every calibration meeting.');
+  while (risks.length < 3) risks.push('A perception gap exists between how you experience your value and how the organisation actually measures it.');
+  return risks.slice(0, 3);
+}
+
+function generateStrengths(a) {
+  const s = [];
+  if ((a.q5||0)>=4) s.push('Strong external market value — your skills are in demand beyond this organisation.');
+  if ((a.q8||0)>=4) s.push('Your role genuinely requires judgment, trust, or contextual intelligence — things AI cannot credibly replace yet.');
+  if ((a.q10||0)>=4) s.push('You have internal advocates who would support you if decisions were being made.');
+  if ((a.q21||0)>=4) s.push('You\'re building assets that belong to you — reducing existential dependency on one employer.');
+  if ((a.q22||0)>=4) s.push('Financial buffer gives you decision-making freedom. You can negotiate from choice, not desperation.');
+  if ((a.q19||0)>=4) s.push('Multiple realistic career paths — your survivability isn\'t a single-point-of-failure.');
+  if ((a.q9||0)>=4) s.push('Active AI awareness puts you ahead of most peers who are still ignoring the shift.');
+  if ((a.q3||0)>=4) s.push('Your work is tied to measurable business outcomes, not just operational activity.');
+  while (s.length < 3) s.push('The willingness to look at this honestly is itself a strategic advantage over people who avoid the reality.');
+  return s.slice(0, 3);
+}
+
+function generateObservation(a, pattern, score) {
+  if (pattern.includes('Politically Weak'))
+    return '"You have been rewarded for capability, not for managing perception. In most organisations, the person who manages perception eventually overtakes the person who delivers — and the system is not designed to correct this. Your biggest career risk is not your performance. It is your invisibility in rooms where you are not present."';
+  if (pattern.includes('Manager Dependency'))
+    return '"Your career survival is in the hands of one human being with their own pressures, agendas, and job insecurity. This is not a safe position — it is a delegated vulnerability. The question is not whether this person will always protect you. It is what happens when they can\'t."';
+  if (pattern.includes('AI-Commodifiable'))
+    return '"The tasks that fill your day are the same tasks AI tools are being specifically designed to automate. This is not hypothetical. Organisations are already running pilots. The real question is: what do you offer that requires human judgment, political navigation, or institutional trust?"';
+  if (pattern.includes('Invisible High Performer'))
+    return '"You are doing the work and not getting the credit — and you may have told yourself this is fine. It is not. In calibration meetings, you are being evaluated by people who don\'t know what you specifically do. Visibility is not vanity. It is career infrastructure."';
+  if (pattern.includes('Unprepared'))
+    return '"You are reading the signals correctly. The danger is real. But you are not prepared for the conversation that may come — no documented achievements, no external options, no explicit manager alignment. If it happened tomorrow, you would be reacting, not negotiating."';
+  if (score < 50)
+    return '"Your career is exposed across multiple dimensions simultaneously. No single fix resolves this. What is required is a deliberate, sequenced repositioning over 60–90 days — starting with the two or three highest-leverage moves first."';
+  return '"The gap between how you experience your career and how the organisation actually sees you is wider than it appears. That gap is where career risk lives — not in your performance, but in the story that gets told about you when you\'re not in the room."';
+}
+
+function generateActions(a, pattern) {
+  const acts = [];
+  if ((a.q17||3)<=2) acts.push('📄 Start a contributions tracker this week. 5 bullet points per week — outcome, not activity. This is your documentation defense.');
+  if ((a.q1||3)<=2) acts.push('👁️ Find one opportunity to be visible to a stakeholder above your manager in the next 30 days.');
+  if ((a.q18||3)<=2) acts.push('💬 Have an explicit "where do I stand" conversation with your manager in the next 14 days. Don\'t wait for the appraisal cycle.');
+  if ((a.q10||3)<=2) acts.push('🤝 Identify 2 internal stakeholders outside your direct chain and invest in genuine relationships — not superficial ones.');
+  if ((a.q4||3)<=2) acts.push('🔍 Update your LinkedIn profile this week and have 3 market intelligence conversations — not job applications, just conversations.');
+  if ((a.q16||3)>=4) acts.push('⚠️ Warning signals are present. Start your external search quietly — even if you have no intention of leaving yet.');
+  if ((a.q9||3)<=2) acts.push('🤖 Spend 2 hours with an AI tool relevant to your field. Then be specific about what you do that it cannot.');
+  if ((a.q21||3)<=2) acts.push('🔨 Build one career asset this month: a LinkedIn post, a certification, a contribution that belongs to you regardless of employer.');
+  while (acts.length < 4) acts.push('📍 Pick your lowest-scoring dimension and spend 30 minutes this week on one specific, concrete action in that area.');
+  return acts.slice(0, 4);
+}
+
+// ---- MINI DONUT SVG ----
+function miniDonut(pct, color) {
+  const r = 28, cx = 36, cy = 36;
+  const circ = 2 * Math.PI * r;
+  const dash = pct * circ;
+  return `<svg viewBox="0 0 72 72" width="72" height="72">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e8e2db" stroke-width="8"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="8"
+      stroke-linecap="round"
+      stroke-dasharray="${dash} ${circ - dash}"
+      stroke-dashoffset="${circ * 0.25}"
+      transform="rotate(-90 ${cx} ${cy})"/>
+  </svg>`;
+}
+
+// ---- RENDER ----
+function render(r) {
+  const p = r.profile || {};
+  const rc = r.riskCat || getRiskCategory(r.total || 0);
+  const pat = r.pattern || detectPattern(r.answers || {});
+  const score = Number(r.total) || 0;
+
+  // Recompute dimScores if missing
+  if (!r.dimScores || Object.keys(r.dimScores).length === 0) {
+    r.dimScores = computeScore(r.answers || {}).dimScores;
+  }
+
+  const riskCls = getRiskClass(rc.label || '');
+  const riskBadgeClass = { high:'rb-high', elevated:'rb-elevated', moderate:'rb-moderate', stable:'rb-stable' }[riskCls] || 'rb-moderate';
+  const donutColors = { high:'#b94040', elevated:'#e07820', moderate:'#f0a020', stable:'#3d7a5f' };
+  const donutColor = donutColors[riskCls] || '#3d7a5f';
+
+  // Hero sub
+  document.getElementById('hero-sub').textContent =
+    `${p.name ? p.name + ', here' : 'Here'} is an honest picture of where your career actually stands — not where you hope it does.`;
+
+  // Main donut
+  const pct = score / 125;
+  const circ = 2 * Math.PI * 64;
+  const dash = pct * circ;
+  const fill = document.getElementById('main-donut-fill');
+  fill.setAttribute('stroke-dasharray', dash + ' ' + (circ - dash));
+  fill.setAttribute('stroke', donutColor);
+  document.getElementById('hero-score').textContent = score;
+
+  // Risk badge
+  const badge = document.getElementById('hero-risk-badge');
+  badge.textContent = rc.label || '—';
+  badge.className = 'risk-badge-large ' + riskBadgeClass;
+
+  document.getElementById('hero-pattern').textContent = pat.name || '—';
+  document.getElementById('hero-pattern-desc').textContent = pat.desc || '';
+
+  // Dimension donuts
+  const sections = Object.keys(r.dimScores || {});
+  const donutGrid = document.getElementById('dim-donut-grid');
+  donutGrid.innerHTML = sections.map(dim => {
+    const ds = r.dimScores[dim];
+    const p2 = ds.max > 0 ? ds.sum / ds.max : 0;
+    const dimRisk = p2 < 0.45 ? 'high' : p2 < 0.6 ? 'elevated' : p2 < 0.75 ? 'moderate' : 'stable';
+    const c = donutColors[dimRisk] || '#3d7a5f';
+    return `<div class="dim-donut-cell">
+      <div class="mini-donut">
+        ${miniDonut(p2, c)}
+        <div class="mini-center" style="color:${c};">${Math.round(p2*100)}%</div>
+      </div>
+      <div class="dim-donut-name">${dim}</div>
+    </div>`;
+  }).join('');
+
+  // Dimension bars
+  const barColors = { high:'#b94040', elevated:'#e07820', moderate:'#f0a020', stable:'#3d7a5f' };
+  const dimBarsEl = document.getElementById('dim-bars-client');
+  dimBarsEl.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px;">' +
+    sections.map(dim => {
+      const ds = r.dimScores[dim];
+      const p2 = ds.max > 0 ? ds.sum / ds.max : 0;
+      const dimRisk = p2 < 0.45 ? 'high' : p2 < 0.6 ? 'elevated' : p2 < 0.75 ? 'moderate' : 'stable';
+      return `<div class="dim-row" style="display:flex;align-items:center;gap:12px;">
+        <div style="font-size:13px;color:var(--ink-mid);width:160px;flex-shrink:0;">${dim}</div>
+        <div style="flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
+          <div style="width:${Math.round(p2*100)}%;height:100%;border-radius:4px;background:${barColors[dimRisk]};"></div>
+        </div>
+        <div style="font-size:13px;font-weight:600;width:50px;text-align:right;color:${barColors[dimRisk]};">${ds.sum}/${ds.max}</div>
+      </div>`;
+    }).join('') + '</div>';
+
+  // Risks
+  const risks = generateRisks(r.answers || {}, pat.name || '');
+  const risksEl = document.getElementById('client-risks');
+  risksEl.innerHTML = risks.map(t => `
+    <div class="insight-card risk">
+      <div class="icon">⚠️</div>
+      <div class="text">${t}</div>
+    </div>`).join('');
+
+  // Strengths
+  const strengths = generateStrengths(r.answers || {});
+  const strengthsEl = document.getElementById('client-strengths');
+  strengthsEl.innerHTML = strengths.map(t => `
+    <div class="insight-card strength">
+      <div class="icon">✓</div>
+      <div class="text">${t}</div>
+    </div>`).join('');
+
+  // Observation
+  document.getElementById('client-observation').textContent =
+    generateObservation(r.answers || {}, pat.name || '', score);
+
+  // Actions
+  const actions = generateActions(r.answers || {}, pat.name || '');
+  document.getElementById('client-actions').innerHTML =
+    actions.map(a => `<div class="action-item">${a}</div>`).join('');
+
+  // Show
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('main-content').style.display = 'block';
+}
+
+// ---- LOAD DATA ----
+function init() {
+  // Method 1: URL param ?d=base64 (shareable link sent to client)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const encoded = params.get('d');
+    if (encoded) {
+      // Decode: handles both plain base64 and URI-encoded base64
+      const decoded = decodeURIComponent(escape(atob(encoded)));
+      const r = JSON.parse(decoded);
+      render(r);
+      return;
+    }
+  } catch(e) {
+    console.warn('URL decode failed:', e.message);
+  }
+
+  // Method 2: sessionStorage (admin previewed it locally)
+  try {
+    const stored = sessionStorage.getItem('career_snapshot');
+    if (stored) {
+      const r = JSON.parse(stored);
+      render(r);
+      return;
+    }
+  } catch(e) {}
+
+  // Fallback
+  document.getElementById('loading-screen').innerHTML = `
+    <div style="text-align:center;padding:2rem;">
+      <p style="color:#4a4a4a;font-size:16px;margin-bottom:.5rem;">This link has expired or is incomplete.</p>
+      <p style="color:#8a8a8a;font-size:14px;">Please contact the person who shared this with you.</p>
+    </div>`;
+}
+
+init();
+</script>
+</body>
+</html>

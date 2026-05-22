@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Stability Assessment — Organizational Survivability Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-mid: #4a4a4a;
+    --ink-light: #8a8a8a;
+    --surface: #fafaf8;
+    --surface-card: #ffffff;
+    --border: #e8e4df;
+    --accent: #1d3a2f;
+    --accent-light: #e8f0ec;
+    --accent-mid: #3d7a5f;
+    --risk-high: #b94040;
+    --risk-high-bg: #fdf0f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---- FORM ---- */
+  .form-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+  }
+
+  .form-header {
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 2rem;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    margin-bottom: .75rem;
+  }
+
+  .form-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .form-header h1 em {
+    font-style: italic;
+    color: var(--accent-mid);
+  }
+
+  .form-header p {
+    font-size: 15px;
+    color: var(--ink-mid);
+    line-height: 1.6;
+    max-width: 560px;
+  }
+
+  .profile-section {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 1rem;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .field-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .field-grid.full { grid-template-columns: 1fr; }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    margin-bottom: .4rem;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .65rem .9rem;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent-mid);
+    background: #fff;
+  }
+
+  .field textarea { min-height: 72px; resize: vertical; }
+
+  /* ---- QUESTION SECTIONS ---- */
+  .q-section {
+    margin-bottom: 2.5rem;
+  }
+
+  .q-section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .q-section-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .question-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: .75rem;
+  }
+
+  .q-num {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: .5rem;
+  }
+
+  .q-text {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-light);
+    margin-bottom: .4rem;
+  }
+
+  .scale-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .scale-option { display: none; }
+
+  .scale-option + label {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all .15s;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .scale-option:checked + label {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .scale-option + label:hover { border-color: var(--accent-mid); color: var(--accent); }
+
+  /* ---- SUBMIT ---- */
+  .submit-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-submit {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 14px 32px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+
+  .btn-submit:hover { background: var(--accent-mid); }
+  .btn-submit:disabled { opacity: .5; cursor: not-allowed; }
+
+  .submit-note {
+    font-size: 12px;
+    color: var(--ink-light);
+  }
+
+  .error-msg {
+    display: none;
+    color: var(--risk-high);
+    font-size: 13px;
+    margin-top: .75rem;
+  }
+
+  /* ---- THANK YOU ---- */
+  .thankyou-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 5rem 2rem;
+    text-align: center;
+  }
+
+  .thankyou-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+  }
+
+  .thankyou-wrap h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+
+  .thankyou-wrap p {
+    font-size: 15px;
+    color: var(--ink-mid);
+    line-height: 1.6;
+    margin-bottom: .75rem;
+  }
+
+  .thankyou-wrap .highlight-box {
+    background: var(--accent-light);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.75rem;
+    text-align: left;
+  }
+
+  .thankyou-wrap .highlight-box p {
+    font-size: 14px;
+    color: var(--accent);
+    font-weight: 500;
+    margin: 0;
+  }
+
+  /* ---- SUBMISSION STATUS ---- */
+  .sub-status {
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-top: .5rem;
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .field-grid.three { grid-template-columns: 1fr 1fr; }
+    .scale-option + label { width: 36px; height: 36px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= FORM SCREEN ================= -->
+<div class="screen active" id="screen-form">
+<div class="form-wrap">
+  <div class="form-header">
+    <div class="eyebrow">Organizational Survivability Intelligence</div>
+    <h1>Career Stability<br><em>Assessment</em></h1>
+    <p>This assessment decodes how your career is actually positioned — not how it feels. Answer based on your reality, not what you wish were true. There are no right answers. This is pattern detection.</p>
+  </div>
+
+  <div class="profile-section">
+    <div class="section-label">Your Profile</div>
+    <div class="field-grid" style="margin-bottom:1rem;">
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="p-name" placeholder="Your name" required>
+      </div>
+      <div class="field">
+        <label>Email Address *</label>
+        <input type="email" id="p-email" placeholder="your@email.com" required>
+      </div>
+    </div>
+    <div class="field-grid three" style="margin-bottom:1rem;">
+      <div class="field">
+        <label>Current Role / Title</label>
+        <input type="text" id="p-role" placeholder="e.g. Senior Manager">
+      </div>
+      <div class="field">
+        <label>Industry</label>
+        <input type="text" id="p-industry" placeholder="e.g. IT Services">
+      </div>
+      <div class="field">
+        <label>Years of Experience</label>
+        <select id="p-exp">
+          <option value="">Select</option>
+          <option>1–3 years</option>
+          <option>4–7 years</option>
+          <option>8–12 years</option>
+          <option>13–18 years</option>
+          <option>19+ years</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-grid" style="margin-bottom:1rem;">
+      <div class="field">
+        <label>Age Band</label>
+        <select id="p-age">
+          <option value="">Select</option>
+          <option>22–28</option>
+          <option>29–35</option>
+          <option>36–42</option>
+          <option>43–50</option>
+          <option>51+</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Country</label>
+        <input type="text" id="p-country" placeholder="e.g. India">
+      </div>
+    </div>
+    <div class="field-grid full">
+      <div class="field">
+        <label>What is your biggest career concern right now?</label>
+        <textarea id="p-fear" placeholder="Be honest. This stays private and helps us give you more specific insights."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="questions-container"></div>
+
+  <div class="submit-row">
+    <button class="btn-submit" id="submit-btn" onclick="submitForm()">Submit Assessment</button>
+    <span class="submit-note">Your responses are confidential</span>
+  </div>
+  <div class="error-msg" id="form-error"></div>
+  <div class="sub-status" id="sub-status"></div>
+</div>
+</div>
+
+<!-- ================= THANK YOU SCREEN ================= -->
+<div class="screen" id="screen-thanks">
+<div class="thankyou-wrap">
+  <div class="thankyou-icon">
+    <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+  </div>
+  <h2>Assessment received.</h2>
+  <p>Thank you for completing this. Your responses have been recorded and are under review.</p>
+  <p>You'll receive your <strong>Career Stability Snapshot</strong> — a personalized analysis of where you actually stand — within 48 hours.</p>
+  <div class="highlight-box">
+    <p>Watch for an email from us. If you don't hear back within 48 hours, reply to the person who shared this link with you.</p>
+  </div>
+</div>
+</div>
+
+<script>
+// =====================================================
+// IMPORTANT: Replace this with your Apps Script URL
+// =====================================================
+const SUBMISSION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwkYA9eNw1SInB-XDZT99rNChegcukJM0wINN4DBvnukn9e_cyu1KlGHNtLrMIzETDrtw/exec';
+
+const QUESTIONS = [
+  // 1. Organizational Visibility
+  { id:'q1',  section:'Organizational Visibility', text:'People senior to my manager — people who make budget and headcount decisions — actually know what I contribute. Not just that I exist, but what I specifically deliver.', reverse:false },
+  { id:'q2',  section:'Organizational Visibility', text:'If my direct manager left the company tomorrow, I am confident my career here would not be affected. Someone else would go to bat for me.', reverse:false },
+  { id:'q3',  section:'Organizational Visibility', text:'My work is connected to something the business actually measures — revenue, cost, risk, growth, or transformation. Not just keeping things running.', reverse:false },
+
+  // 2. Market Survivability
+  { id:'q4',  section:'Market Survivability', text:'If I had to find a new job in the next 60 days, I could realistically get interviews — not just apply blindly and hope.', reverse:false },
+  { id:'q5',  section:'Market Survivability', text:'My skills are genuinely in demand outside my current organisation. The market would pay for what I know and do.', reverse:false },
+  { id:'q6',  section:'Market Survivability', text:'I can explain the value I bring — clearly, in under two minutes — in a way that a hiring manager would actually find compelling.', reverse:false },
+
+  // 3. AI & Automation Exposure
+  { id:'q7',  section:'AI & Automation Exposure', text:'A significant part of what I do day-to-day could realistically be done by AI tools available today — reporting, analysis, drafting, scheduling, processing.', reverse:true },
+  { id:'q8',  section:'AI & Automation Exposure', text:'My role genuinely requires judgment, reading people, navigating ambiguity, or building trust. Things that AI cannot credibly replace.', reverse:false },
+  { id:'q9',  section:'AI & Automation Exposure', text:'I actively understand how AI is changing my industry — not just hearing about it passively, but actually experimenting with it.', reverse:false },
+
+  // 4. Internal Political Capital
+  { id:'q10', section:'Internal Political Capital', text:'There are people with influence inside my organisation who would genuinely advocate for me — not just tolerate me — if there were a restructuring conversation.', reverse:false },
+  { id:'q11', section:'Internal Political Capital', text:'My performance is evaluated by more than one person\'s opinion. My reputation is not held in a single pair of hands.', reverse:false },
+  { id:'q12', section:'Internal Political Capital', text:'I understand the informal power structure in my organisation — who actually drives decisions, who the influencers are, and where I sit in that map.', reverse:false },
+
+  // 5. Performance & Positioning
+  { id:'q13', section:'Performance & Positioning', text:'During appraisals and calibration conversations, my actual contribution gets recognized — not just the person who was most visible or most vocal.', reverse:false },
+  { id:'q14', section:'Performance & Positioning', text:'I regularly communicate my impact — not just that I worked hard, but what changed because of my work, with evidence.', reverse:false },
+  { id:'q15', section:'Performance & Positioning', text:'People in my organisation see my role as something that would be genuinely difficult to replace or absorb into someone else\'s job.', reverse:false },
+
+  // 6. Layoff Readiness
+  { id:'q16', section:'Layoff Readiness', text:'Over the last few months, I have noticed changes that made me uneasy — my manager less communicative than usual, fewer invites to key meetings, my work being quietly redistributed.', reverse:true },
+  { id:'q17', section:'Layoff Readiness', text:'I have documented proof of my contributions — achievements, data, stakeholder feedback — that I could use today if I needed to make a case for myself.', reverse:false },
+  { id:'q18', section:'Layoff Readiness', text:'I have had at least one honest conversation with my manager in the last 3 months about where I stand and what I need to do to stay secure.', reverse:false },
+
+  // 7. Career Optionality
+  { id:'q19', section:'Career Optionality', text:'I have at least two realistic next steps available to me — not just one path, not just this company.', reverse:false },
+  { id:'q20', section:'Career Optionality', text:'My professional network is active enough that if I needed an introduction, a referral, or honest market intelligence tomorrow, I could get it.', reverse:false },
+  { id:'q21', section:'Career Optionality', text:'I am building something beyond my current job — a reputation, a skill, a presence, something that belongs to me even if this role disappears.', reverse:false },
+
+  // 8. Financial & Psychological Resilience
+  { id:'q22', section:'Financial & Psychological Resilience', text:'I could manage financially for at least 3–4 months without a salary — enough time to find something without making desperate decisions.', reverse:false },
+  { id:'q23', section:'Financial & Psychological Resilience', text:'My financial obligations — EMIs, dependents, commitments — force me to stay in situations I know are not good for my career long-term.', reverse:true },
+  { id:'q24', section:'Financial & Psychological Resilience', text:'The fear of losing this job drives a lot of my daily decisions at work — what I say, what I agree to, when I stay silent.', reverse:true },
+
+  // 9. Strategic Relevance
+  { id:'q25', section:'Strategic Relevance', text:'If cost pressure hit my organisation hard next quarter, I honestly believe my role would be in the first group protected — not the first group reviewed.', reverse:false }
+];
+
+const SECTIONS = [...new Set(QUESTIONS.map(q => q.section))];
+
+function buildForm() {
+  const container = document.getElementById('questions-container');
+  let html = '';
+  SECTIONS.forEach((sec, si) => {
+    const qs = QUESTIONS.filter(q => q.section === sec);
+    html += `<div class="q-section">
+      <div class="q-section-header">
+        <div class="section-num">${si + 1}</div>
+        <h3>${sec}</h3>
+      </div>`;
+    qs.forEach(q => {
+      const globalIdx = QUESTIONS.indexOf(q) + 1;
+      html += `<div class="question-card">
+        <div class="q-num">Q${globalIdx}</div>
+        <div class="q-text">${q.text}</div>
+        <div class="scale-labels"><span>Strongly Disagree</span><span>Strongly Agree</span></div>
+        <div class="scale-row">`;
+      for (let v = 1; v <= 5; v++) {
+        html += `<input type="radio" class="scale-option" name="${q.id}" id="${q.id}_${v}" value="${v}">
+          <label for="${q.id}_${v}">${v}</label>`;
+      }
+      html += `</div></div>`;
+    });
+    html += `</div>`;
+  });
+  container.innerHTML = html;
+}
+
+function getAnswers() {
+  const answers = {};
+  let missing = [];
+  QUESTIONS.forEach(q => {
+    const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+    if (sel) answers[q.id] = parseInt(sel.value);
+    else missing.push(q.id);
+  });
+  return missing.length === 0 ? answers : null;
+}
+
+function computeScore(answers) {
+  let total = 0;
+  const dimScores = {};
+  QUESTIONS.forEach(q => {
+    const raw = answers[q.id];
+    const effective = q.reverse ? (6 - raw) : raw;
+    total += effective;
+    if (!dimScores[q.section]) dimScores[q.section] = { sum: 0, count: 0, max: 0 };
+    dimScores[q.section].sum += effective;
+    dimScores[q.section].count += 1;
+    dimScores[q.section].max += 5;
+  });
+  return { total, dimScores };
+}
+
+function getRiskCategory(total) {
+  if (total >= 95) return { label: 'Stable — Needs Positioning', cls: 'stable' };
+  if (total >= 72) return { label: 'Moderate Hidden Risk', cls: 'moderate' };
+  if (total >= 50) return { label: 'Significant Career Exposure', cls: 'elevated' };
+  return { label: 'High Instability Zone', cls: 'high' };
+}
+
+function detectPattern(answers) {
+  const a = answers;
+  if (a.q5 >= 4 && (a.q10 <= 2 || a.q11 <= 2 || a.q12 <= 2 || a.q14 <= 2))
+    return { name: 'Technically Strong, Politically Weak', desc: 'High capability, weak organizational survivability. Common in India.' };
+  if (a.q2 <= 2 && a.q10 <= 2 && a.q11 <= 2)
+    return { name: 'Manager Dependency Trap', desc: 'Career survival tied to one manager. Organizationally fragile.' };
+  if (a.q7 >= 4 && a.q8 <= 2 && a.q9 <= 2)
+    return { name: 'AI-Commodifiable Contributor', desc: 'Task-based role with high automation vulnerability and low awareness.' };
+  if ((a.q4 >= 4 || a.q5 >= 4) && (a.q1 <= 2 || a.q14 <= 2))
+    return { name: 'Invisible High Performer', desc: 'Strong capability, low organizational visibility. Classic corporate blind spot.' };
+  if (a.q16 >= 4 && a.q17 <= 2 && a.q18 <= 2)
+    return { name: 'Unprepared Under Threat', desc: 'Sensing real danger signals but no documented proof, no honest manager conversation.' };
+  if (a.q23 >= 4 && a.q24 >= 4)
+    return { name: 'Financially Trapped Professional', desc: 'Fear-driven career tolerance. Financial pressure reducing strategic agency.' };
+  return { name: 'Mixed Exposure Profile', desc: 'Multiple moderate risk signals present across dimensions.' };
+}
+
+function createSubmissionId() {
+  return 'CSA-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
+function submitToSheet(payload) {
+  // Primary: fetch with no-cors (fires and forgets — Apps Script receives it)
+  if (SUBMISSION_ENDPOINT) {
+    fetch(SUBMISSION_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+
+    // Secondary fallback: JSONP image ping with key fields (in case fetch is blocked)
+    try {
+      const img = new Image();
+      const p = payload.profile || {};
+      img.src = SUBMISSION_ENDPOINT + '?action=ping'
+        + '&id=' + encodeURIComponent(payload.submissionId)
+        + '&name=' + encodeURIComponent(p.name || '')
+        + '&email=' + encodeURIComponent(p.email || '')
+        + '&score=' + encodeURIComponent(payload.total || '')
+        + '&risk=' + encodeURIComponent((payload.riskCat || {}).label || '')
+        + '&pattern=' + encodeURIComponent((payload.pattern || {}).name || '');
+    } catch(e) {}
+  }
+}
+
+function submitForm() {
+  const errEl = document.getElementById('form-error');
+  errEl.style.display = 'none';
+
+  const name = document.getElementById('p-name').value.trim();
+  const email = document.getElementById('p-email').value.trim();
+  if (!name || !email) {
+    errEl.textContent = 'Please enter your name and email before submitting.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const answers = getAnswers();
+  if (!answers) {
+    errEl.textContent = 'Please answer all 25 questions before submitting.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  const profile = {
+    name, email,
+    role: document.getElementById('p-role').value || '',
+    industry: document.getElementById('p-industry').value || '',
+    exp: document.getElementById('p-exp').value || '',
+    age: document.getElementById('p-age').value || '',
+    country: document.getElementById('p-country').value || '',
+    fear: document.getElementById('p-fear').value || '',
+    submittedAt: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+  };
+
+  const { total, dimScores } = computeScore(answers);
+  const riskCat = getRiskCategory(total);
+  const pattern = detectPattern(answers);
+
+  const payload = {
+    submissionId: createSubmissionId(),
+    submittedAt: new Date().toISOString(),
+    profile, answers, total, dimScores, riskCat, pattern
+  };
+
+  submitToSheet(payload);
+
+  // Small delay for UX feel, then show thank you
+  setTimeout(() => {
+    document.getElementById('screen-form').classList.remove('active');
+    document.getElementById('screen-thanks').classList.add('active');
+    window.scrollTo(0, 0);
+  }, 800);
+}
+
+buildForm();
+</script>
+</body>
+</html>

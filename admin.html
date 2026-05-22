@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Console — Career Stability Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a; --ink-mid: #4a4a4a; --ink-light: #8a8a8a;
+    --surface: #f4f3f0; --card: #ffffff; --border: #e4e0db;
+    --accent: #1d3a2f; --accent-light: #e8f0ec; --accent-mid: #3d7a5f;
+    --risk-high: #b94040; --risk-high-bg: #fdf0f0;
+    --risk-mod: #a06020; --risk-mod-bg: #fdf5ec;
+    --risk-stable: #2a6a3a; --risk-stable-bg: #eef5f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--ink); }
+
+  .admin-bar {
+    background: var(--accent);
+    color: #fff;
+    padding: .9rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .admin-bar .brand { font-size: 14px; font-weight: 600; letter-spacing: .04em; }
+  .admin-bar .badge { font-size: 11px; background: rgba(255,255,255,.15); padding: 3px 10px; border-radius: 20px; }
+
+  .admin-layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 46px);
+  }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar {
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem;
+    overflow-y: auto;
+  }
+
+  .sidebar h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 1rem;
+  }
+
+  .token-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .token-row input {
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: .6rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    outline: none;
+  }
+
+  .token-row input:focus { border-color: var(--accent-mid); }
+
+  .btn-sm {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: .6rem 1rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .btn-sm:hover { background: var(--accent-mid); }
+  .btn-sm.secondary { background: var(--surface); color: var(--ink-mid); border: 1px solid var(--border); }
+  .btn-sm.secondary:hover { border-color: var(--accent-mid); color: var(--accent); }
+
+  .loader-status {
+    font-size: 12px;
+    color: var(--ink-light);
+    margin-bottom: 1rem;
+    min-height: 18px;
+  }
+
+  .response-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+  }
+
+  .response-item {
+    padding: .75rem .9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    background: var(--surface);
+  }
+
+  .response-item:hover { border-color: var(--accent-mid); background: var(--accent-light); }
+  .response-item.selected { border-color: var(--accent); background: var(--accent-light); }
+
+  .resp-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .resp-meta { font-size: 11px; color: var(--ink-light); margin-top: 2px; }
+  .resp-risk {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 4px;
+  }
+  .resp-risk.high { background: var(--risk-high-bg); color: var(--risk-high); }
+  .resp-risk.elevated { background: var(--risk-mod-bg); color: var(--risk-mod); }
+  .resp-risk.moderate { background: #fff8e6; color: #8a6000; }
+  .resp-risk.stable { background: var(--risk-stable-bg); color: var(--risk-stable); }
+
+  .divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+  .manual-section label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mid);
+    display: block;
+    margin-bottom: .4rem;
+  }
+
+  .manual-section textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: .7rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100px;
+    resize: vertical;
+    outline: none;
+    margin-bottom: .5rem;
+  }
+
+  /* ---- MAIN PANEL ---- */
+  .main-panel {
+    padding: 2rem;
+    overflow-y: auto;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    color: var(--ink-light);
+    text-align: center;
+    gap: .5rem;
+  }
+
+  .empty-state .icon { font-size: 3rem; margin-bottom: .5rem; opacity: .3; }
+  .empty-state h3 { font-size: 16px; color: var(--ink-mid); font-weight: 500; }
+  .empty-state p { font-size: 13px; }
+
+  /* ---- SNAPSHOT ---- */
+  .snapshot-wrap { display: none; }
+  .snapshot-wrap.visible { display: block; }
+
+  .snap-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .snapshot-doc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 820px;
+  }
+
+  .snap-header {
+    background: var(--accent);
+    color: #fff;
+    padding: 2rem 2.5rem;
+  }
+
+  .snap-header .eyebrow {
+    font-size: 10px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    opacity: .7;
+    margin-bottom: .5rem;
+  }
+
+  .snap-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: .25rem;
+  }
+
+  .snap-header .meta { font-size: 13px; opacity: .7; }
+
+  .snap-body { padding: 2rem 2.5rem; }
+
+  /* Score row */
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .score-donut-wrap {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+  }
+
+  .score-donut-wrap svg { position: absolute; top: 0; left: 0; }
+  .score-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .score-num { font-size: 2rem; font-weight: 700; color: var(--ink); line-height: 1; }
+  .score-denom { font-size: 11px; color: var(--ink-light); }
+
+  .score-text { flex: 1; min-width: 180px; }
+  .risk-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: .5rem;
+  }
+  .risk-badge.high { background: var(--risk-high-bg); color: var(--risk-high); }
+  .risk-badge.elevated { background: var(--risk-mod-bg); color: var(--risk-mod); }
+  .risk-badge.moderate { background: #fff8e6; color: #8a6000; }
+  .risk-badge.stable { background: var(--risk-stable-bg); color: var(--risk-stable); }
+
+  .pattern-name { font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: .25rem; }
+  .pattern-desc { font-size: 14px; color: var(--ink-mid); line-height: 1.5; }
+
+  /* Dimensions */
+  .snap-section { margin-bottom: 1.75rem; }
+  .snap-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 1rem;
+    padding-bottom: .5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dim-bars { display: flex; flex-direction: column; gap: 10px; }
+  .dim-row { display: flex; align-items: center; gap: 10px; }
+  .dim-name { font-size: 12px; color: var(--ink-mid); width: 200px; flex-shrink: 0; }
+  .dim-bar-wrap { flex: 1; height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+  .dim-score-label { font-size: 12px; font-weight: 600; width: 40px; text-align: right; color: var(--ink); }
+
+  /* Risk/strength lists */
+  .insight-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .insight-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+  .insight-item .dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 1px;
+  }
+  .dot.red { background: var(--risk-high); }
+  .dot.green { background: var(--risk-stable); }
+  .dot.amber { background: var(--risk-mod); }
+
+  .observation-box {
+    background: var(--risk-high-bg);
+    border-left: 3px solid var(--risk-high);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .action-card {
+    background: var(--accent-light);
+    border-radius: 8px;
+    padding: .9rem 1rem;
+    font-size: 13px;
+    color: var(--accent);
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .snap-footer {
+    border-top: 1px solid var(--border);
+    padding: 1rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-light);
+  }
+
+  .error-banner {
+    background: var(--risk-high-bg);
+    color: var(--risk-high);
+    font-size: 13px;
+    padding: .75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .admin-layout { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .actions-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="admin-bar">
+  <div class="brand">Career Stability — Admin Console</div>
+  <div class="badge">Private — Do Not Share</div>
+</div>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h3>Load Responses</h3>
+    <div class="token-row">
+      <input type="password" id="admin-token" placeholder="Admin token">
+      <button class="btn-sm" onclick="loadResponses()">Load</button>
+    </div>
+    <div class="loader-status" id="loader-status">Enter token and click Load.</div>
+    <ul class="response-list" id="response-list"></ul>
+
+    <div class="divider"></div>
+
+    <div class="manual-section">
+      <h3 style="margin-bottom:.75rem;">Manual: Paste Raw JSON</h3>
+      <label>Paste the Raw JSON cell from Google Sheet</label>
+      <textarea id="paste-input" placeholder='Paste Raw JSON here...'></textarea>
+      <button class="btn-sm secondary" style="width:100%;" onclick="generateFromPaste()">Generate Snapshot</button>
+    </div>
+  </div>
+
+  <!-- MAIN PANEL -->
+  <div class="main-panel">
+    <div class="error-banner" id="error-banner"></div>
+
+    <div class="empty-state" id="empty-state">
+      <div class="icon">📊</div>
+      <h3>No snapshot loaded</h3>
+      <p>Load responses from the sidebar or paste Raw JSON</p>
+    </div>
+
+    <div class="snapshot-wrap" id="snapshot-wrap">
+      <div class="snap-actions">
+        <button class="btn-sm" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn-sm secondary" onclick="copySnapshotText()">Copy Text</button>
+        <button class="btn-sm secondary" onclick="openClientReveal()">Preview Client View</button>
+        <button class="btn-sm" id="copy-link-btn" onclick="copyShareableLink()" style="background:#c49a2a;color:#1a1a1a;font-weight:700;">&#128203; Copy Client Link</button>
+      </div>
+      <div style="font-size:12px;color:#8a8a8a;margin-bottom:1rem;padding:.5rem 0;">
+        &#8593; <strong>Copy Client Link</strong> generates a unique shareable URL. Send it to the client &mdash; they open it and see their results directly.
+      </div>
+
+      <div class="snapshot-doc" id="snapshot-doc">
+        <div class="snap-header">
+          <div class="eyebrow">Organizational Survivability Intelligence — Admin Snapshot</div>
+          <h2 id="snap-name">—</h2>
+          <div class="meta" id="snap-meta">—</div>
+        </div>
+
+        <div class="snap-body">
+          <div class="score-row">
+            <div class="score-donut-wrap">
+              <svg viewBox="0 0 120 120" width="120" height="120">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#e8e4df" stroke-width="12"/>
+                <circle id="donut-fill" cx="60" cy="60" r="48" fill="none" stroke="#3d7a5f"
+                  stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="0 302" stroke-dashoffset="75.5"
+                  transform="rotate(-90 60 60)"/>
+              </svg>
+              <div class="score-center">
+                <div class="score-num" id="snap-score">—</div>
+                <div class="score-denom">/ 125</div>
+              </div>
+            </div>
+            <div class="score-text">
+              <div class="risk-badge" id="snap-risk-badge">—</div>
+              <div class="pattern-name" id="snap-pattern">—</div>
+              <div class="pattern-desc" id="snap-pattern-desc">—</div>
+            </div>
+          </div>
+
+          <div class="snap-section">
+            <div class="snap-section-title">Dimension Breakdown</div>
+            <div class="dim-bars" id="dim-bars"></div>
+          </div>
+
+          <div class="snap-section">
+            <div class="snap-section-title">Top 3 Hidden Risk Signals</div>
+            <ul class="insight-list" id="snap-risks"></ul>
+          </div>
+
+          <div class="snap-section">
+            <div class="snap-section-title">What Is Working In Your Favour</div>
+            <ul class="insight-list" id="snap-strengths"></ul>
+          </div>
+
+          <div class="snap-section">
+            <div class="snap-section-title">One Uncomfortable Observation</div>
+            <div class="observation-box" id="snap-observation">—</div>
+          </div>
+
+          <div class="snap-section">
+            <div class="snap-section-title">30-Day Priority Actions</div>
+            <div class="actions-grid" id="snap-actions"></div>
+          </div>
+
+          <div class="snap-section">
+            <div class="snap-section-title">Client's Stated Concern</div>
+            <div class="observation-box" style="background:var(--accent-light);border-color:var(--accent-mid);color:var(--accent);" id="snap-fear">—</div>
+          </div>
+        </div>
+
+        <div class="snap-footer">
+          <span id="snap-footer-name">—</span>
+          <span>Career Stability Assessment © 2025</span>
+          <span id="snap-footer-date">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================================
+// IMPORTANT: Must match the URL in index.html
+// =====================================================
+const SUBMISSION_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwkYA9eNw1SInB-XDZT99rNChegcukJM0wINN4DBvnukn9e_cyu1KlGHNtLrMIzETDrtw/exec';
+
+const QUESTIONS = [
+  { id:'q1',  section:'Organizational Visibility', reverse:false },
+  { id:'q2',  section:'Organizational Visibility', reverse:false },
+  { id:'q3',  section:'Organizational Visibility', reverse:false },
+  { id:'q4',  section:'Market Survivability', reverse:false },
+  { id:'q5',  section:'Market Survivability', reverse:false },
+  { id:'q6',  section:'Market Survivability', reverse:false },
+  { id:'q7',  section:'AI & Automation Exposure', reverse:true },
+  { id:'q8',  section:'AI & Automation Exposure', reverse:false },
+  { id:'q9',  section:'AI & Automation Exposure', reverse:false },
+  { id:'q10', section:'Internal Political Capital', reverse:false },
+  { id:'q11', section:'Internal Political Capital', reverse:false },
+  { id:'q12', section:'Internal Political Capital', reverse:false },
+  { id:'q13', section:'Performance & Positioning', reverse:false },
+  { id:'q14', section:'Performance & Positioning', reverse:false },
+  { id:'q15', section:'Performance & Positioning', reverse:false },
+  { id:'q16', section:'Layoff Readiness', reverse:true },
+  { id:'q17', section:'Layoff Readiness', reverse:false },
+  { id:'q18', section:'Layoff Readiness', reverse:false },
+  { id:'q19', section:'Career Optionality', reverse:false },
+  { id:'q20', section:'Career Optionality', reverse:false },
+  { id:'q21', section:'Career Optionality', reverse:false },
+  { id:'q22', section:'Financial & Psychological Resilience', reverse:false },
+  { id:'q23', section:'Financial & Psychological Resilience', reverse:true },
+  { id:'q24', section:'Financial & Psychological Resilience', reverse:true },
+  { id:'q25', section:'Strategic Relevance', reverse:false }
+];
+
+let loadedRows = [];
+let currentResult = null;
+
+// ---- LOAD RESPONSES VIA JSONP ----
+function loadResponses() {
+  const token = document.getElementById('admin-token').value.trim();
+  const status = document.getElementById('loader-status');
+  const list = document.getElementById('response-list');
+
+  if (!token) { status.textContent = 'Enter your admin token first.'; return; }
+
+  status.textContent = 'Loading…';
+  list.innerHTML = '';
+  loadedRows = [];
+
+  const cbName = '_cb_' + Date.now();
+  const script = document.createElement('script');
+
+  window[cbName] = function(data) {
+    delete window[cbName];
+    script.remove();
+    if (!data.ok) {
+      status.textContent = 'Error: ' + (data.error || 'Unknown. Check token and Apps Script deployment.');
+      return;
+    }
+    loadedRows = data.rows || [];
+    if (!loadedRows.length) {
+      status.textContent = 'No responses found in the sheet yet.';
+      return;
+    }
+    status.textContent = loadedRows.length + ' response(s) loaded. Click one to generate snapshot.';
+    renderResponseList(loadedRows);
+  };
+
+  script.onerror = function() {
+    delete window[cbName];
+    script.remove();
+    status.textContent = 'Could not reach Apps Script. Check: (1) URL is correct, (2) deployed as "Anyone", (3) token matches.';
+  };
+
+  script.src = SUBMISSION_ENDPOINT + '?action=list&token=' + encodeURIComponent(token) + '&callback=' + cbName;
+  document.body.appendChild(script);
+}
+
+function renderResponseList(rows) {
+  const list = document.getElementById('response-list');
+  list.innerHTML = '';
+  rows.forEach((row, i) => {
+    const risk = getRiskClass(row.riskCategory || '');
+    const li = document.createElement('li');
+    li.className = 'response-item';
+    li.innerHTML = `
+      <div class="resp-name">${row.name || 'Unnamed'}</div>
+      <div class="resp-meta">${row.email || ''} · ${row.role || ''}</div>
+      <div class="resp-meta">${formatDate(row.submittedAt)}</div>
+      <span class="resp-risk ${risk}">${row.riskCategory || 'Unknown'}</span>
+    `;
+    li.onclick = () => selectRow(i, li);
+    list.appendChild(li);
+  });
+}
+
+function selectRow(i, el) {
+  document.querySelectorAll('.response-item').forEach(x => x.classList.remove('selected'));
+  el.classList.add('selected');
+  try {
+    const row = loadedRows[i];
+    const result = row.rawJson ? normalizeResult(JSON.parse(row.rawJson)) : buildFromRow(row);
+    currentResult = result;
+    renderSnapshot(result);
+  } catch(e) {
+    showError('Could not build snapshot: ' + e.message);
+  }
+}
+
+function getRiskClass(label) {
+  if (!label) return 'moderate';
+  const l = label.toLowerCase();
+  if (l.includes('high')) return 'high';
+  if (l.includes('significant')) return 'elevated';
+  if (l.includes('moderate')) return 'moderate';
+  return 'stable';
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  try { return new Date(str).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }); }
+  catch(e) { return str; }
+}
+
+// ---- BUILD FROM SHEET ROW (fallback when no Raw JSON) ----
+function computeScore(answers) {
+  let total = 0;
+  const dimScores = {};
+  QUESTIONS.forEach(q => {
+    const raw = Number(answers[q.id]);
+    if (!raw) return;
+    const effective = q.reverse ? (6 - raw) : raw;
+    total += effective;
+    if (!dimScores[q.section]) dimScores[q.section] = { sum: 0, count: 0, max: 0 };
+    dimScores[q.section].sum += effective;
+    dimScores[q.section].count += 1;
+    dimScores[q.section].max += 5;
+  });
+  return { total, dimScores };
+}
+
+function getRiskCategory(total) {
+  if (total >= 95) return { label: 'Stable — Needs Positioning', cls: 'stable' };
+  if (total >= 72) return { label: 'Moderate Hidden Risk', cls: 'moderate' };
+  if (total >= 50) return { label: 'Significant Career Exposure', cls: 'elevated' };
+  return { label: 'High Instability Zone', cls: 'high' };
+}
+
+function detectPattern(answers) {
+  const a = answers;
+  if (a.q5 >= 4 && (a.q10 <= 2 || a.q11 <= 2 || a.q12 <= 2 || a.q14 <= 2))
+    return { name: 'Technically Strong, Politically Weak', desc: 'High capability, weak organizational survivability. Common in India.' };
+  if (a.q2 <= 2 && a.q10 <= 2 && a.q11 <= 2)
+    return { name: 'Manager Dependency Trap', desc: 'Career survival tied to one manager. Organizationally fragile.' };
+  if (a.q7 >= 4 && a.q8 <= 2 && a.q9 <= 2)
+    return { name: 'AI-Commodifiable Contributor', desc: 'Task-based role with high automation vulnerability and low awareness.' };
+  if ((a.q4 >= 4 || a.q5 >= 4) && (a.q1 <= 2 || a.q14 <= 2))
+    return { name: 'Invisible High Performer', desc: 'Strong capability, low organizational visibility. Classic corporate blind spot.' };
+  if (a.q16 >= 4 && a.q17 <= 2 && a.q18 <= 2)
+    return { name: 'Unprepared Under Threat', desc: 'Sensing danger signals but no documentation, no honest manager conversation.' };
+  if (a.q23 >= 4 && a.q24 >= 4)
+    return { name: 'Financially Trapped Professional', desc: 'Fear-driven career tolerance. Financial pressure reducing strategic agency.' };
+  return { name: 'Mixed Exposure Profile', desc: 'Multiple moderate risk signals across dimensions.' };
+}
+
+function buildFromRow(row) {
+  const answers = {};
+  QUESTIONS.forEach((q, idx) => {
+    const val = Number(row['q' + (idx + 1)]);
+    if (val) answers[q.id] = val;
+  });
+  const computed = computeScore(answers);
+  const total = Number(row.totalScore) || computed.total;
+  return {
+    submissionId: row.submissionId || '',
+    submittedAt: row.submittedAt || '',
+    profile: {
+      name: row.name || 'Professional',
+      email: row.email || '',
+      role: row.role || '',
+      industry: row.industry || '',
+      exp: row.experience || '',
+      age: row.ageBand || '',
+      country: row.country || '',
+      fear: row.biggestFear || ''
+    },
+    answers, total,
+    dimScores: computed.dimScores,
+    riskCat: getRiskCategory(total),
+    pattern: detectPattern(answers)
+  };
+}
+
+function normalizeResult(r) {
+  if (!r) throw new Error('Empty result');
+  if (!r.riskCat) r.riskCat = getRiskCategory(r.total || 0);
+  if (!r.riskCat.label && r.riskCat.lbl) r.riskCat.label = r.riskCat.lbl;
+  if (!r.riskCat.cls) r.riskCat.cls = getRiskClass(r.riskCat.label || '');
+  if (!r.pattern && r.pat) r.pattern = { name: r.pat.n || '', desc: r.pat.d || '' };
+  if (!r.pattern) r.pattern = detectPattern(r.answers || {});
+  if (!r.dimScores) {
+    const c = computeScore(r.answers || {});
+    r.dimScores = c.dimScores;
+    if (!r.total) r.total = c.total;
+  }
+  if (!r.profile) r.profile = {};
+  return r;
+}
+
+// ---- GENERATE FROM PASTE ----
+function generateFromPaste() {
+  const raw = document.getElementById('paste-input').value.trim();
+  if (!raw) { showError('Paste Raw JSON first.'); return; }
+  try {
+    const result = normalizeResult(JSON.parse(raw));
+    currentResult = result;
+    renderSnapshot(result);
+  } catch(e) {
+    showError('Could not parse JSON: ' + e.message);
+  }
+}
+
+// ---- RENDER SNAPSHOT ----
+function renderSnapshot(r) {
+  clearError();
+  const p = r.profile || {};
+  const rc = r.riskCat || {};
+  const pat = r.pattern || {};
+
+  // Header
+  document.getElementById('snap-name').textContent = (p.name || 'Professional') + ' — Career Stability Snapshot';
+  document.getElementById('snap-meta').textContent =
+    [p.role, p.industry, p.exp, p.country].filter(Boolean).join(' · ');
+
+  // Score + donut
+  const score = Number(r.total) || 0;
+  document.getElementById('snap-score').textContent = score;
+  const pct = score / 125;
+  const circumference = 2 * Math.PI * 48; // 301.6
+  const dash = pct * circumference;
+  const fill = document.getElementById('donut-fill');
+  fill.setAttribute('stroke-dasharray', dash + ' ' + (circumference - dash));
+
+  // Donut color by risk
+  const riskCls = getRiskClass(rc.label || '');
+  const donutColors = { high: '#b94040', elevated: '#a06020', moderate: '#8a6000', stable: '#2a6a3a' };
+  fill.setAttribute('stroke', donutColors[riskCls] || '#3d7a5f');
+
+  // Risk badge
+  const badge = document.getElementById('snap-risk-badge');
+  badge.textContent = rc.label || '—';
+  badge.className = 'risk-badge ' + riskCls;
+
+  document.getElementById('snap-pattern').textContent = pat.name || '—';
+  document.getElementById('snap-pattern-desc').textContent = pat.desc || '';
+
+  // Dimension bars
+  const dimBars = document.getElementById('dim-bars');
+  dimBars.innerHTML = '';
+  const barColors = { high: '#b94040', elevated: '#e07820', moderate: '#f0a020', stable: '#3d7a5f' };
+  Object.entries(r.dimScores || {}).forEach(([dim, ds]) => {
+    const pctDim = ds.max > 0 ? (ds.sum / ds.max) : 0;
+    const dimRisk = pctDim < 0.45 ? 'high' : pctDim < 0.6 ? 'elevated' : pctDim < 0.75 ? 'moderate' : 'stable';
+    const barColor = barColors[dimRisk];
+    dimBars.innerHTML += `
+      <div class="dim-row">
+        <div class="dim-name">${dim}</div>
+        <div class="dim-bar-wrap">
+          <div class="dim-bar-fill" style="width:${Math.round(pctDim*100)}%;background:${barColor};"></div>
+        </div>
+        <div class="dim-score-label">${ds.sum}/${ds.max}</div>
+      </div>`;
+  });
+
+  // Insights
+  const a = r.answers || {};
+  const risks = generateRisks(a, pat.name || '');
+  const strengths = generateStrengths(a);
+  const observation = generateObservation(a, pat.name || '', score);
+  const actions = generateActions(a, pat.name || '');
+
+  renderList(document.getElementById('snap-risks'), risks, 'red');
+  renderList(document.getElementById('snap-strengths'), strengths, 'green');
+  document.getElementById('snap-observation').textContent = observation;
+
+  const actGrid = document.getElementById('snap-actions');
+  actGrid.innerHTML = actions.map(a => `<div class="action-card">${a}</div>`).join('');
+
+  document.getElementById('snap-fear').textContent = p.fear || 'Not provided.';
+  document.getElementById('snap-footer-name').textContent = p.name || '—';
+  document.getElementById('snap-footer-date').textContent = formatDate(r.submittedAt || r.profile?.submittedAt || '');
+
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('snapshot-wrap').classList.add('visible');
+}
+
+function renderList(el, items, dotClass) {
+  el.innerHTML = items.map(txt => `
+    <li class="insight-item">
+      <div class="dot ${dotClass}">•</div>
+      <span>${txt}</span>
+    </li>`).join('');
+}
+
+// ---- INSIGHT GENERATION ENGINE ----
+function generateRisks(a, pattern) {
+  const risks = [];
+  if ((a.q1 || 3) <= 2) risks.push('Your visibility stops at your direct manager. Senior stakeholders who control headcount decisions don\'t know your name.');
+  if ((a.q2 || 3) <= 2) risks.push('Single manager dependency: if your manager exits or loses influence, your protection disappears with them.');
+  if ((a.q16 || 3) >= 4) risks.push('You are already noticing warning signals — behaviour changes, reduced invites, work redistribution — but haven\'t acted on them yet.');
+  if ((a.q7 || 3) >= 4 && (a.q8 || 3) <= 2) risks.push('A significant portion of your current work is automatable with existing AI tools. Your role has high substitution risk.');
+  if ((a.q10 || 3) <= 2) risks.push('Low internal political capital. There are very few people who would actively fight to retain you in a restructuring.');
+  if ((a.q17 || 3) <= 2) risks.push('No documented proof of contribution. In a PIP or layoff conversation, you have nothing concrete to defend yourself with.');
+  if ((a.q4 || 3) <= 2) risks.push('Market dependency is dangerously low. If this role disappeared tomorrow, securing interviews in 60 days would be very difficult.');
+  if ((a.q14 || 3) <= 2) risks.push('You are executing but not narrating impact. In calibration meetings, hard work without a visible story loses to moderate work with a good story.');
+
+  // Always return 3
+  while (risks.length < 3) risks.push('Hidden perception gap between how you see your contribution and how the organisation actually values it.');
+  return risks.slice(0, 3);
+}
+
+function generateStrengths(a) {
+  const strengths = [];
+  if ((a.q5 || 0) >= 4) strengths.push('Strong external market value — your skills are in demand beyond your current organisation.');
+  if ((a.q8 || 0) >= 4) strengths.push('Your role requires judgment, influence, or trust — qualities that genuinely resist AI replacement.');
+  if ((a.q10 || 0) >= 4) strengths.push('You have internal advocates — people who would support you if organisational decisions were being made.');
+  if ((a.q21 || 0) >= 4) strengths.push('You are building career assets beyond this employer — this reduces your existential dependency on one organisation.');
+  if ((a.q22 || 0) >= 4) strengths.push('Financial buffer of 3–6 months creates decision-making freedom. You can negotiate from a position of choice, not desperation.');
+  if ((a.q19 || 0) >= 4) strengths.push('You have more than one realistic career path — reducing your single-point-of-failure exposure.');
+  if ((a.q9 || 0) >= 4) strengths.push('Active AI awareness. You are not being surprised — you are adapting, which places you ahead of most peers.');
+  if ((a.q3 || 0) >= 4) strengths.push('Your work is tied to measurable business outcomes — not just operational activity. That\'s strategic positioning.');
+
+  while (strengths.length < 3) strengths.push('Willingness to understand your real career position — itself a significant advantage over most professionals who avoid this.');
+  return strengths.slice(0, 3);
+}
+
+function generateObservation(a, pattern, score) {
+  if (pattern.includes('Politically Weak'))
+    return 'You have been rewarded for capability, not for managing perception. In most organisations, the person who manages perception eventually overtakes the person who delivers — and the system is not designed to correct this. Your biggest career risk is not performance. It is invisibility in rooms where you are not present.';
+  if (pattern.includes('Manager Dependency'))
+    return 'Your career survival is effectively in the hands of one human being who has their own pressures, agendas, and job insecurity. This is not a safe position — it is a delegated vulnerability. The question is not whether this person will always protect you. It is what happens when they can\'t.';
+  if (pattern.includes('AI-Commodifiable'))
+    return 'The tasks that fill your day are the same tasks AI tools are being specifically designed to automate. This is not hypothetical. Organisations are already quietly piloting this. The question you need to answer is: what do you offer that requires human judgment, trust, or contextual intelligence?';
+  if (pattern.includes('Invisible High Performer'))
+    return 'You are doing the work and not getting the credit — and you may have convinced yourself this is fine. It is not. In calibration meetings, your name is being evaluated by people who don\'t know the specifics of what you do. Visibility is not vanity. It is career infrastructure.';
+  if (pattern.includes('Unprepared Under Threat'))
+    return 'You are reading the signals correctly but you haven\'t prepared for the conversation that may come. No documented achievements, no recent alignment with your manager, no external options. If a layoff conversation happened tomorrow, you would be reacting rather than negotiating.';
+  if (score < 50)
+    return 'Your career is in a structurally exposed position across multiple dimensions simultaneously. No single fix will resolve this. What is required is a deliberate, sequenced repositioning over the next 60–90 days — starting with the two or three highest-leverage actions first.';
+  return 'The gap between how you experience your career and how the organisation actually sees you is wider than you realise. That gap is where career risk lives — not in your performance, but in your perception management.';
+}
+
+function generateActions(a, pattern) {
+  const actions = [];
+  if ((a.q17 || 3) <= 2) actions.push('📄 Start an achievements tracker this week. 5 bullet points per week — outcome, not activity. This is your defense document.');
+  if ((a.q1 || 3) <= 2) actions.push('👁️ Find one opportunity in the next 30 days to present, contribute, or be visible to a stakeholder above your manager.');
+  if ((a.q18 || 3) <= 2) actions.push('💬 Have an explicit "where do I stand" conversation with your manager within 14 days. Do not wait for the appraisal cycle.');
+  if ((a.q10 || 3) <= 2) actions.push('🤝 Identify 2 internal stakeholders outside your direct chain and build a genuine working relationship — not superficial.');
+  if ((a.q4 || 3) <= 2) actions.push('🔍 Update your LinkedIn and reach out to 3 people in your network this month. Not for jobs — for market intelligence.');
+  if ((a.q9 || 3) <= 2) actions.push('🤖 Spend 2 hours experimenting with an AI tool relevant to your work. Then articulate what you do that it cannot.');
+  if ((a.q16 || 3) >= 4) actions.push('⚠️ You are sensing warning signals. Do not ignore them. Start your external job search quietly — even if you don\'t leave.');
+  if ((a.q21 || 3) <= 2) actions.push('🔨 Start building one external career asset: a LinkedIn article, a certification, a small community contribution. Something that belongs to you.');
+
+  while (actions.length < 4) actions.push('📍 Identify the one dimension where your score was lowest and allocate 30 minutes this week to a specific action on that dimension.');
+  return actions.slice(0, 4);
+}
+
+// ---- UTILITIES ----
+function showError(msg) {
+  const el = document.getElementById('error-banner');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function clearError() {
+  document.getElementById('error-banner').style.display = 'none';
+}
+
+function buildShareableUrl() {
+  if (!currentResult) return null;
+  try {
+    const slim = {
+      submissionId: currentResult.submissionId || '',
+      submittedAt:  currentResult.submittedAt || '',
+      profile:      currentResult.profile || {},
+      answers:      currentResult.answers || {},
+      total:        currentResult.total || 0,
+      dimScores:    currentResult.dimScores || {},
+      riskCat:      currentResult.riskCat || {},
+      pattern:      currentResult.pattern || {}
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(slim))));
+    const base = window.location.href.replace(/admin\.html.*$/, '').replace(/admin\/?.*$/, '');
+    return base + 'client_reveal.html?d=' + encoded;
+  } catch(e) { return null; }
+}
+
+function openClientReveal() {
+  if (!currentResult) { showError('Generate a snapshot first.'); return; }
+  const url = buildShareableUrl();
+  if (url) window.open(url, '_blank');
+  else showError('Could not build client URL.');
+}
+
+function copyShareableLink() {
+  if (!currentResult) { showError('Generate a snapshot first.'); return; }
+  const url = buildShareableUrl();
+  if (!url) { showError('Could not generate link.'); return; }
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('copy-link-btn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.style.background = '#2a6a3a';
+    btn.style.color = '#fff';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; btn.style.color = ''; }, 2500);
+  }).catch(() => { prompt('Copy this link and send to client:', url); });
+}
+
+function copySnapshotText() {
+  const doc = document.getElementById('snapshot-doc');
+  if (!doc) return;
+  navigator.clipboard.writeText(doc.innerText).then(() => alert('Snapshot text copied.')).catch(() => {});
+}
+</script>
+</body>
+</html>
